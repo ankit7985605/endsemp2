@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
-import { Search, Filter, ChevronRight, Loader2 } from 'lucide-react';
+import { Search, Filter, ChevronRight, Loader2, BookmarkCheck } from 'lucide-react';
 
 const CandidateList = () => {
   const [candidates, setCandidates] = useState([]);
@@ -34,16 +34,28 @@ const CandidateList = () => {
     return 'text-gray-700 bg-gray-50 border-gray-200';
   };
 
+  const handleExport = () => {
+    window.print();
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 printable-area">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Candidates</h1>
           <p className="text-gray-500">Manage and view all applicants</p>
         </div>
-        <Link to="/add-candidate" className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium transition-colors">
-          + Add Candidate
-        </Link>
+        <div className="flex gap-3 no-print">
+          <button 
+            onClick={handleExport}
+            className="bg-white border hover:bg-gray-50 text-gray-700 px-5 py-2.5 rounded-lg font-medium transition-colors"
+          >
+            Export PDF
+          </button>
+          <Link to="/add-candidate" className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium transition-colors">
+            + Add Candidate
+          </Link>
+        </div>
       </div>
 
       <div className="bg-white border rounded-xl shadow-sm overflow-hidden">
@@ -88,7 +100,14 @@ const CandidateList = () => {
                 {filteredCandidates.map((candidate) => (
                   <tr key={candidate._id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4">
-                      <div className="font-medium text-gray-900">{candidate.name}</div>
+                      <div className="flex items-center gap-2">
+                        <div className="font-medium text-gray-900">{candidate.name}</div>
+                        {candidate.isSaved && (
+                          <div className="w-5 h-5 flex items-center justify-center bg-blue-100 text-blue-600 rounded-full" title="Shortlisted">
+                            <BookmarkCheck size={12} />
+                          </div>
+                        )}
+                      </div>
                       <div className="text-sm text-gray-500">{candidate.email}</div>
                     </td>
                     <td className="px-6 py-4 text-gray-700">{candidate.experience} Years</td>

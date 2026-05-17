@@ -70,6 +70,10 @@ export const updateCandidate = async (req, res) => {
       candidate.experience = req.body.experience !== undefined ? req.body.experience : candidate.experience;
       candidate.bio = req.body.bio || candidate.bio;
       candidate.resumeLink = req.body.resumeLink || candidate.resumeLink;
+      
+      if (req.body.isSaved !== undefined) {
+        candidate.isSaved = req.body.isSaved;
+      }
 
       const updatedCandidate = await candidate.save();
       res.json(updatedCandidate);

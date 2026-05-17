@@ -1,24 +1,21 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
-import { ArrowLeft, BrainCircuit, Loader2, Sparkles, AlertCircle, FileQuestion, Briefcase, Mail, Code } from 'lucide-react';
+import { ArrowLeft, BrainCircuit, Loader2, Sparkles, AlertCircle, FileQuestion, Briefcase, Mail, Code, CheckCircle2, Bookmark, BookmarkCheck } from 'lucide-react';
 
 const CandidateDetails = () => {
   const { id } = useParams();
   const [candidate, setCandidate] = useState(null);
   const [loading, setLoading] = useState(true);
   const [aiLoading, setAiLoading] = useState(false);
-  const [jobs, setJobs] = useState([]);
+  const [saving, setSaving] = useState(false);
   const [selectedJob, setSelectedJob] = useState('');
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [candRes, jobRes] = await Promise.all([
-          axios.get(`http://localhost:5000/api/candidates/${id}`),
-          axios.get((import.meta.env.VITE_API_URL || 'http://localhost:5000/api') + '/match') // We might not have a GET /api/match. Let's mock a job or fetch latest from DB if we had an endpoint. 
-          // Actually, our API doesn't have GET /api/jobs yet. 
-          // Let's just create a mock job ID for the AI evaluation demonstration, or we can add a simple GET /jobs endpoint in the backend.
+        const [candRes] = await Promise.all([
+          axios.get((import.meta.env.VITE_API_URL || 'http://localhost:5000/api') + `/candidates/${id}`)
         ]);
         setCandidate(candRes.data);
       } catch (error) {
@@ -51,6 +48,21 @@ const CandidateDetails = () => {
     }
   };
 
+  const toggleSaveCandidate = async () => {
+    setSaving(true);
+    try {
+      const { data } = await axios.put((import.meta.env.VITE_API_URL || 'http://localhost:5000/api') + `/candidates/${id}`, {
+        isSaved: !candidate.isSaved
+      });
+      setCandidate(data);
+    } catch (error) {
+      console.error('Error saving candidate:', error);
+      alert('Failed to update candidate status.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (loading) {
     return <div className="flex justify-center items-center h-64"><Loader2 className="animate-spin text-blue-600" size={32} /></div>;
   }
@@ -59,9 +71,25 @@ const CandidateDetails = () => {
 
   return (
     <div className="space-y-6">
-      <Link to="/candidates" className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors">
-        <ArrowLeft size={16} /> Back to Candidates
-      </Link>
+      <div className="flex items-center justify-between">
+        <Link to="/candidates" className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors">
+          <ArrowLeft size={16} /> Back to Candidates
+        </Link>
+        <button 
+          onClick={toggleSaveCandidate}
+          disabled={saving}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg border font-medium transition-colors ${
+            candidate.isSaved 
+              ? 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100' 
+              : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+          }`}
+        >
+          {saving ? <Loader2 size={18} className="animate-spin" /> : (
+            candidate.isSaved ? <BookmarkCheck size={18} className="text-blue-600" /> : <Bookmark size={18} />
+          )}
+          {candidate.isSaved ? 'Shortlisted' : 'Save Candidate'}
+        </button>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Candidate Info Card */}

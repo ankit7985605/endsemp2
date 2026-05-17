@@ -46,6 +46,10 @@ const candidateSchema = new mongoose.Schema({
   aiQuestions: {
     type: [String],
   },
+  isSaved: {
+    type: Boolean,
+    default: false,
+  },
 }, { timestamps: true });
 
 const Candidate = mongoose.model('Candidate', candidateSchema);

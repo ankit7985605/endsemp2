@@ -1,9 +1,16 @@
-import { Outlet, Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Users, UserPlus, Briefcase, LogOut } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { LayoutDashboard, Users, UserPlus, Briefcase, LogOut, Moon, Sun } from 'lucide-react';
 
 const Sidebar = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const isActive = (path) => location.pathname === path;
+
+  const handleLogout = () => {
+    localStorage.removeItem('isAuthenticated');
+    navigate('/login');
+  };
 
   const navItems = [
     { name: 'Dashboard', path: '/', icon: <LayoutDashboard size={20} /> },
@@ -13,12 +20,12 @@ const Sidebar = () => {
   ];
 
   return (
-    <div className="w-64 bg-white border-r h-screen fixed top-0 left-0 flex flex-col shadow-sm">
-      <div className="p-6 border-b flex items-center gap-2">
+    <div className="w-64 bg-white dark:bg-gray-900 border-r dark:border-gray-800 h-screen fixed top-0 left-0 flex flex-col shadow-sm transition-colors">
+      <div className="p-6 border-b dark:border-gray-800 flex items-center gap-2">
         <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold">
           S
         </div>
-        <h1 className="text-xl font-bold text-gray-800 tracking-tight">SmartHire AI</h1>
+        <h1 className="text-xl font-bold text-gray-800 dark:text-white tracking-tight">SmartHire AI</h1>
       </div>
       
       <nav className="flex-1 py-6 px-4 space-y-2">
@@ -28,8 +35,8 @@ const Sidebar = () => {
             to={item.path}
             className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
               isActive(item.path)
-                ? 'bg-blue-50 text-blue-700 font-semibold'
-                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 font-semibold'
+                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'
             }`}
           >
             {item.icon}
@@ -38,8 +45,11 @@ const Sidebar = () => {
         ))}
       </nav>
       
-      <div className="p-4 border-t">
-        <button className="flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 rounded-lg w-full transition-colors">
+      <div className="p-4 border-t dark:border-gray-800">
+        <button 
+          onClick={handleLogout}
+          className="flex items-center gap-3 px-4 py-3 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg w-full transition-colors"
+        >
           <LogOut size={20} />
           Logout
         </button>
@@ -49,11 +59,42 @@ const Sidebar = () => {
 };
 
 const Topnav = () => {
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  useEffect(() => {
+    // Check local storage or system preference
+    if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      setIsDarkMode(true);
+      document.documentElement.classList.add('dark');
+    } else {
+      setIsDarkMode(false);
+      document.documentElement.classList.remove('dark');
+    }
+  }, []);
+
+  const toggleDarkMode = () => {
+    if (isDarkMode) {
+      document.documentElement.classList.remove('dark');
+      localStorage.theme = 'light';
+      setIsDarkMode(false);
+    } else {
+      document.documentElement.classList.add('dark');
+      localStorage.theme = 'dark';
+      setIsDarkMode(true);
+    }
+  };
+
   return (
-    <header className="h-16 bg-white border-b flex items-center justify-between px-8 sticky top-0 z-10">
-      <h2 className="text-lg font-medium text-gray-700">Candidate Shortlisting System</h2>
+    <header className="h-16 bg-white dark:bg-gray-900 border-b dark:border-gray-800 flex items-center justify-between px-8 sticky top-0 z-10 transition-colors">
+      <h2 className="text-lg font-medium text-gray-700 dark:text-gray-200">Candidate Shortlisting System</h2>
       <div className="flex items-center gap-4">
-        <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold border border-blue-200">
+        <button 
+          onClick={toggleDarkMode} 
+          className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 transition-colors"
+        >
+          {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
+        </button>
+        <div className="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center text-blue-700 dark:text-blue-400 font-bold border border-blue-200 dark:border-blue-800">
           HR
         </div>
       </div>
