@@ -11,7 +11,7 @@ const CandidateList = () => {
   useEffect(() => {
     const fetchCandidates = async () => {
       try {
-        const { data } = await axios.get('http://localhost:5000/api/candidates');
+        const { data } = await axios.get((import.meta.env.VITE_API_URL || 'http://localhost:5000/api') + '/candidates');
         setCandidates(data);
       } catch (error) {
         console.error('Error fetching candidates:', error);

@@ -30,7 +30,7 @@ const AddCandidate = () => {
         experience: Number(formData.experience)
       };
       
-      await axios.post('http://localhost:5000/api/candidates', payload);
+      await axios.post((import.meta.env.VITE_API_URL || 'http://localhost:5000/api') + '/candidates', payload);
       navigate('/candidates');
     } catch (err) {
       setError(err.response?.data?.message || 'Something went wrong');

@@ -22,7 +22,7 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchCandidates = async () => {
       try {
-        const { data } = await axios.get('http://localhost:5000/api/candidates');
+        const { data } = await axios.get((import.meta.env.VITE_API_URL || 'http://localhost:5000/api') + '/candidates');
         setCandidates(data);
         
         const excellent = data.filter(c => c.matchCategory === 'Excellent Match').length;

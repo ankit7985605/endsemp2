@@ -27,7 +27,7 @@ const JobRequirement = () => {
         minExperience: Number(formData.minExperience)
       };
 
-      await axios.post('http://localhost:5000/api/match', payload);
+      await axios.post((import.meta.env.VITE_API_URL || 'http://localhost:5000/api') + '/match', payload);
       setSuccess(true);
       
       // Redirect to candidates list to view matched results after 2 seconds

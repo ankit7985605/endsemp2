@@ -16,7 +16,7 @@ const CandidateDetails = () => {
       try {
         const [candRes, jobRes] = await Promise.all([
           axios.get(`http://localhost:5000/api/candidates/${id}`),
-          axios.get('http://localhost:5000/api/match') // We might not have a GET /api/match. Let's mock a job or fetch latest from DB if we had an endpoint. 
+          axios.get((import.meta.env.VITE_API_URL || 'http://localhost:5000/api') + '/match') // We might not have a GET /api/match. Let's mock a job or fetch latest from DB if we had an endpoint. 
           // Actually, our API doesn't have GET /api/jobs yet. 
           // Let's just create a mock job ID for the AI evaluation demonstration, or we can add a simple GET /jobs endpoint in the backend.
         ]);
@@ -38,7 +38,7 @@ const CandidateDetails = () => {
     
     setAiLoading(true);
     try {
-      const { data } = await axios.post('http://localhost:5000/api/ai/shortlist', {
+      const { data } = await axios.post((import.meta.env.VITE_API_URL || 'http://localhost:5000/api') + '/ai/shortlist', {
         candidateId: id,
         jobId: selectedJob
       });
